@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Monitoring and Evaluation | CHN White Book | M&E Framework</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <style>
+        .transition-all { transition: all 0.3s ease; }
+        .recall-mode .reveal-text {
+            background-color: #cbd5e1;
+            color: transparent;
+            border-radius: 0.375rem;
+            padding: 0 0.25rem;
+            cursor: pointer;
+            transition: background-color 0.2s, color 0.2s;
+            box-shadow: inset 0 0 0 1px #94a3b8;
+        }
+        .recall-mode .reveal-text:hover,
+        .recall-mode .reveal-text.revealed {
+            background-color: #fde047;
+            color: #1e293b;
+            box-shadow: none;
+        }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #1e40af; border-radius: 8px; }
+        .content-section { animation: fade 0.3s ease; }
+        @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        .locked-section { opacity: 0.5; cursor: not-allowed; pointer-events: none; }
+        .quiz-feedback-correct { background-color: #dcfce7; border-left: 4px solid #22c55e; }
+        .quiz-feedback-wrong { background-color: #fee2e2; border-left: 4px solid #ef4444; }
+        .nav-btn i.fa-lock, .nav-btn i.fa-unlock-alt { width: 1.5rem; display: inline-block; }
+        table { border-collapse: collapse; width: 100%; }
+        th, td { border: 1px solid #cbd5e1; padding: 8px; text-align: left; vertical-align: top; }
+        th { background-color: #f1f5f9; }
+    </style>
+    <script>
+        tailwind.config = { theme: { extend: { colors: { me: { light: '#dbeafe', DEFAULT: '#1e40af', dark: '#1e3a8a' } } } } }
+    </script>
+</head>
+<body class="bg-slate-50 h-screen flex flex-col md:flex-row font-sans text-slate-800 overflow-hidden">
+
+    <!-- Mobile header -->
+    <div class="md:hidden bg-me-dark text-white p-4 flex justify-between items-center shadow-md z-30 shrink-0">
+        <button onclick="toggleMobileMenu()" class="text-white focus:outline-none z-40"><i class="fa-solid fa-bars text-2xl"></i></button>
+        <h1 class="font-bold text-lg absolute left-1/2 transform -translate-x-1/2 pointer-events-none"><i class="fa-solid fa-chart-line mr-2"></i>M&E</h1>
+        <div class="w-8"></div>
+    </div>
+
+    <!-- SIDEBAR -->
+    <nav id="sidebar" class="hidden md:flex flex-col w-full md:w-80 bg-white shadow-2xl h-full absolute md:relative z-30 transition-transform duration-300 shrink-0 border-r border-slate-200">
+        <div class="p-6 bg-gradient-to-br from-me-dark to-me text-white hidden md:block shrink-0">
+            <h1 class="font-black text-2xl tracking-wide"><i class="fa-solid fa-chart-line mr-2"></i> Monitoring & Evaluation</h1>
+            <p class="text-sm text-slate-300 mt-1">FHSIS · Indicators · Framework · PHN Role</p>
+        </div>
+        <div class="flex-1 overflow-y-auto py-4">
+            <ul class="space-y-1 text-sm font-medium">
+                <li><button onclick="showSection('home')" id="btn-home" class="nav-btn w-full text-left px-6 py-3 bg-me-light text-me-dark border-r-4 border-me-dark"><i class="fa-solid fa-house w-6 nav-icon"></i><i class="fa-solid fa-lock w-6 hidden"></i> Start / Overview</button></li>
+                <li><button onclick="showSection('introduction')" id="btn-introduction" class="nav-btn w-full text-left px-6 py-3 text-slate-600 hover:bg-slate-50 locked-section"><i class="fa-solid fa-book-open w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6"></i> M&E: Definitions & Differences</button></li>
+                <li><button onclick="showSection('indicators')" id="btn-indicators" class="nav-btn w-full text-left px-6 py-3 text-slate-600 hover:bg-slate-50 locked-section"><i class="fa-solid fa-chart-simple w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6"></i> Health Indicators & Types</button></li>
+                <li><button onclick="showSection('fhsisp')" id="btn-fhsisp" class="nav-btn w-full text-left px-6 py-3 text-slate-600 hover:bg-slate-50 locked-section"><i class="fa-solid fa-folder-tree w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6"></i> FHSIS & Recording/Reporting</button></li>
+                <li><button onclick="showSection('frameworks')" id="btn-frameworks" class="nav-btn w-full text-left px-6 py-3 text-slate-600 hover:bg-slate-50 locked-section"><i class="fa-solid fa-cubes w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6"></i> Evaluation Frameworks (S-P-O)</button></li>
+                <li><button onclick="showSection('program_eval')" id="btn-program_eval" class="nav-btn w-full text-left px-6 py-3 text-slate-600 hover:bg-slate-50 locked-section"><i class="fa-solid fa-clipboard-list w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6"></i> Program Evaluation & QA</button></li>
+                <li><button onclick="showSection('phn_role')" id="btn-phn_role" class="nav-btn w-full text-left px-6 py-3 text-slate-600 hover:bg-slate-50 locked-section"><i class="fa-solid fa-user-nurse w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6"></i> PHN Role in M&E</button></li>
+                <li><button onclick="showSection('mnemonics')" id="btn-mnemonics" class="nav-btn w-full text-left px-6 py-3 text-slate-600 hover:bg-slate-50 border-t mt-2 locked-section"><i class="fa-solid fa-brain w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6"></i> Mnemonics & Recap</button></li>
+                <li><button onclick="showSection('final_quiz_sec')" id="btn-final_quiz_sec" class="nav-btn w-full text-left px-6 py-3 text-slate-600 hover:bg-slate-50 locked-section"><i class="fa-solid fa-graduation-cap w-6 text-amber-500 nav-icon hidden"></i><i class="fa-solid fa-lock w-6"></i> Final 50‑Item Exam</button></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="flex-1 h-full overflow-y-auto bg-slate-100 relative w-full">
+        <div class="fixed top-16 md:top-4 right-4 md:right-8 z-40 flex items-center bg-white/90 backdrop-blur px-4 py-3 rounded-full shadow-lg border border-slate-200 cursor-pointer hover:bg-slate-50" onclick="toggleRecallMode()">
+            <span class="mr-3 text-sm font-bold text-slate-700 hidden md:inline"><i class="fa-solid fa-brain text-me mr-1"></i> Active Recall</span>
+            <span class="mr-3 text-sm font-bold text-slate-700 md:hidden"><i class="fa-solid fa-brain text-me"></i></span>
+            <button id="recall-toggle" class="w-12 h-6 bg-slate-300 rounded-full relative transition-colors duration-300 pointer-events-none"><div id="recall-knob" class="w-5 h-5 bg-white rounded-full absolute top-0.5 left-0.5 transition-transform duration-300 shadow"></div></button>
+        </div>
+
+        <div class="p-4 md:p-8 max-w-6xl mx-auto pb-32">
+            <!-- HOME SECTION -->
+            <section id="home" class="content-section flex flex-col items-center justify-center min-h-[80vh] text-center block">
+                <div class="bg-gradient-to-br from-slate-800 to-me-dark text-white rounded-3xl shadow-2xl p-10 md:p-16 w-full">
+                    <div class="relative z-10">
+                        <div class="bg-white/10 inline-block p-4 rounded-full mb-6"><i class="fa-solid fa-chart-line text-5xl"></i></div>
+                        <h3 class="text-xl font-bold text-slate-300 mb-2 uppercase">Community Health Nursing</h3>
+                        <h1 class="text-4xl md:text-6xl font-black mb-6">Monitoring & Evaluation<br>Accountability & Improvement</h1>
+                        <div class="bg-white/10 inline-block px-6 py-3 rounded-full mb-10"><p class="text-lg">FHSIS · Indicators · Structure‑Process‑Outcome · PHN Role</p></div>
+                        <button onclick="unlockFirstSection()" class="bg-slate-600 hover:bg-slate-500 text-white font-black py-4 px-10 rounded-full shadow-xl text-lg flex items-center mx-auto">Begin Lecture <i class="fa-solid fa-arrow-right ml-3"></i></button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 1: Definitions & Differences -->
+            <section id="introduction" class="content-section hidden"><div class="bg-white rounded-2xl shadow-lg p-6 md:p-8"><h2 class="text-3xl font-black mb-6 border-b-2 border-me pb-3"><i class="fa-solid fa-book-open text-me mr-4"></i> Monitoring vs Evaluation: Definitions</h2><div class="grid md:grid-cols-2 gap-6"><div><p class="font-bold">Monitoring</p><ul class="list-disc pl-5 space-y-2"><li>Routine, continuous process of data collection.</li><li>Focuses on <span class="reveal-text">inputs, activities, outputs</span> (e.g., number of immunized children).</li><li>Answers: Are we doing things right? Is the program on track?</li><li>Done during implementation (formative).</li></ul></div><div><p class="font-bold">Evaluation</p><ul class="list-disc pl-5 space-y-2"><li>Periodic, systematic assessment of <span class="reveal-text">relevance, effectiveness, efficiency, impact, sustainability</span>.</li><li>Focuses on <span class="reveal-text">outcomes and impacts</span> (e.g., reduction in disease incidence).</li><li>Answers: Are we doing the right things? Did we achieve desired results?</li><li>Usually summative (end of cycle).</li></ul></div></div><div class="bg-amber-50 p-3 mt-4 rounded-lg"><p><strong>Key purpose:</strong> M&E supports decision-making, accountability, and continuous quality improvement.</p></div><button onclick="openQuiz('introduction')" class="mt-8 w-full bg-me text-white font-black py-4 rounded-xl">📊 Take Quiz (10 items) to Unlock Next Section</button></div></section>
+
+            <!-- SECTION 2: Health Indicators & Types -->
+            <section id="indicators" class="content-section hidden"><div class="bg-white rounded-2xl shadow-lg p-6 md:p-8"><h2 class="text-3xl font-black mb-6 border-b-2 border-me pb-3"><i class="fa-solid fa-chart-simple text-me mr-4"></i> Health Indicators & Types</h2><div><p><strong>Indicator:</strong> A measurable variable used to assess performance, progress, or health status.</p><div class="grid md:grid-cols-2 gap-4 mt-4"><div class="bg-slate-50 p-3 rounded"><p class="font-bold">Input indicators</p><p>Resources (budget, staff, equipment)</p><p class="text-sm reveal-text">e.g., number of nurses, vaccines procured</p></div><div class="bg-slate-50 p-3 rounded"><p class="font-bold">Process indicators</p><p>Activities implemented</p><p class="text-sm reveal-text">e.g., number of mothers counseled, home visits done</p></div><div class="bg-slate-50 p-3 rounded"><p class="font-bold">Output indicators</p><p>Direct products of activities</p><p class="text-sm reveal-text">e.g., number of children fully immunized, TB patients treated</p></div><div class="bg-slate-50 p-3 rounded"><p class="font-bold">Outcome indicators</p><p>Short‑term effects</p><p class="text-sm reveal-text">e.g., vaccination coverage rate, TB cure rate</p></div><div class="bg-slate-50 p-3 rounded"><p class="font-bold">Impact indicators</p><p>Long‑term effects</p><p class="text-sm reveal-text">e.g., reduction in mortality/morbidity, DALYs</p></div></div></div><button onclick="openQuiz('indicators')" class="mt-8 w-full bg-me text-white font-black py-4 rounded-xl">📈 Take Quiz (10 items) to Unlock Next Section</button></div></section>
+
+            <!-- SECTION 3: FHSIS & Recording/Reporting -->
+            <section id="fhsisp" class="content-section hidden"><div class="bg-white rounded-2xl shadow-lg p-6 md:p-8"><h2 class="text-3xl font-black mb-6 border-b-2 border-me pb-3"><i class="fa-solid fa-folder-tree text-me mr-4"></i> FHSIS (Field Health Service Information System)</h2><ul class="list-disc pl-5 space-y-2"><li><span class="reveal-text">FHSIS</span> is the standard facility‑level data system for public health.</li><li>Objectives: provide summary data, minimize recording burden, enable monitoring & evaluation.</li><li>Components: <span class="reveal-text">Treatment Record, Target Client Lists (TCL), Reporting Forms, Output Reports.</span></li><li>Key reports: <span class="reveal-text">Monthly (FHSIS/M‑1), Quarterly (FHSIS/Q‑1), Annual</span>.</li><li>Geographic coding and reporting units (BHS, RHU, hospital OPD).</li><li>FHSIS data used for program monitoring (e.g., EPI coverage, TB cure rate, maternal deaths).</li></ul><div class="bg-green-50 p-3 mt-4 rounded-lg"><p><strong>Important:</strong> FHSIS relies on accurate, timely, and complete reporting from midwives/PHNs at the barangay and RHU level.</p></div><button onclick="openQuiz('fhsisp')" class="mt-8 w-full bg-me text-white font-black py-4 rounded-xl">📁 Take Quiz (10 items) to Unlock Next Section</button></div></section>
+
+            <!-- SECTION 4: Evaluation Frameworks (Structure‑Process‑Outcome) -->
+            <section id="frameworks" class="content-section hidden"><div class="bg-white rounded-2xl shadow-lg p-6 md:p-8"><h2 class="text-3xl font-black mb-6 border-b-2 border-me pb-3"><i class="fa-solid fa-cubes text-me mr-4"></i> Evaluation Frameworks: Structure‑Process‑Outcome (Donabedian)</h2><div class="grid md:grid-cols-3 gap-4"><div class="border p-3 rounded-lg"><i class="fa-solid fa-building text-2xl text-me"></i><h3 class="font-bold">Structure</h3><p>Resources, facilities, equipment, staffing, policies</p><p class="text-sm reveal-text">e.g., number of RHU beds, availability of vaccines, nurse‑patient ratio</p></div><div class="border p-3 rounded-lg"><i class="fa-solid fa-arrow-right-arrow-left text-2xl text-me"></i><h3 class="font-bold">Process</h3><p>Activities, procedures, care provided</p><p class="text-sm reveal-text">e.g., adherence to IMCI protocol, home visit documentation</p></div><div class="border p-3 rounded-lg"><i class="fa-solid fa-chart-line text-2xl text-me"></i><h3 class="font-bold">Outcome</h3><p>Changes in health status, satisfaction, behavior</p><p class="text-sm reveal-text">e.g., reduced mortality, higher immunization coverage</p></div></div><div class="bg-amber-50 p-3 mt-4 rounded-lg"><p><strong>Mnemonic:</strong> S‑P‑O = Structure → Process → Outcome. All three are necessary for comprehensive evaluation.</p></div><button onclick="openQuiz('frameworks')" class="mt-8 w-full bg-me text-white font-black py-4 rounded-xl">⚙️ Take Quiz (10 items) to Unlock Next Section</button></div></section>
+
+            <!-- SECTION 5: Program Evaluation & Quality Assurance -->
+            <section id="program_eval" class="content-section hidden"><div class="bg-white rounded-2xl shadow-lg p-6 md:p-8"><h2 class="text-3xl font-black mb-6 border-b-2 border-me pb-3"><i class="fa-solid fa-clipboard-list text-me mr-4"></i> Program Evaluation & Quality Assurance (QA)</h2><ul class="list-disc pl-5 space-y-2"><li><span class="reveal-text">Formative evaluation</span> – during implementation for real‑time improvement.</li><li><span class="reveal-text">Summative evaluation</span> – end of program to assess overall effectiveness.</li><li><span class="reveal-text">Quality Assurance (Sentrong Sigla)</span> – standards, assessment, accreditation.</li><li>QA tools: <span class="reveal-text">audits, client satisfaction surveys, supervisory checklists, record reviews</span>.</li><li>Quality indicators: <span class="reveal-text">coverage rates, cure rates, waiting time, infection control compliance</span>.</li><li><span class="reveal-text">Sentrong Sigla certification</span> – Level 1 (basic), Level 2 (specialty awards), Award for Excellence.</li></ul><div class="bg-indigo-50 p-3 mt-4 rounded-lg"><p><strong>Continuous Quality Improvement (CQI):</strong> Plan‑Do‑Study‑Act (PDSA) cycle applied to health programs.</p></div><button onclick="openQuiz('program_eval')" class="mt-8 w-full bg-me text-white font-black py-4 rounded-xl">📋 Take Quiz (10 items) to Unlock Next Section</button></div></section>
+
+            <!-- SECTION 6: PHN Role in M&E -->
+            <section id="phn_role" class="content-section hidden"><div class="bg-white rounded-2xl shadow-lg p-6 md:p-8"><h2 class="text-3xl font-black mb-6 border-b-2 border-me pb-3"><i class="fa-solid fa-user-nurse text-me mr-4"></i> Public Health Nurse Role in Monitoring & Evaluation</h2><ul class="list-disc pl-5 space-y-3"><li><strong>Data collector:</strong> Completes FHSIS forms, registers, TCLs accurately and timely.</li><li><strong>Data validator:</strong> Checks completeness, consistency, and plausibility of reports.</li><li><strong>Indicator tracker:</strong> Monitors program targets (e.g., FIC coverage, TB cure rate).</li><li><strong>Quality auditor:</strong> Conducts supervisory visits, chart reviews, and client interviews.</li><li><strong>Report generator:</strong> Prepares monthly, quarterly, annual reports for LHB and DOH.</li><li><strong>Feedback provider:</strong> Shares findings with midwives, BHWs, and community.</li><li><strong>Continuous improver:</strong> Uses data to adjust interventions (closing the loop).</li></ul><div class="bg-me-light p-3 mt-4 rounded-lg"><p><i class="fa-regular fa-lightbulb"></i> <strong>Core principle:</strong> Data for action, not just for reporting. M&E must lead to improved health outcomes.</p></div><button onclick="openQuiz('phn_role')" class="mt-8 w-full bg-me text-white font-black py-4 rounded-xl">🩺 Take Quiz (10 items) to Unlock Mnemonics & Final Exam</button></div></section>
+
+            <!-- MNEMONICS & RECAP -->
+            <section id="mnemonics" class="content-section hidden"><div class="bg-white rounded-2xl shadow-lg p-6 md:p-8"><h2 class="text-3xl font-black mb-6 border-b-2 border-me pb-3"><i class="fa-solid fa-brain text-me mr-4"></i> Mnemonics & Quick Recap</h2><div class="overflow-x-auto"><table class="w-full border-collapse"><thead class="bg-me-dark text-white"><tr><th class="p-2">Topic</th><th class="p-2">Mnemonic</th><th class="p-2">Explanation</th></tr></thead><tbody><tr class="border-b"><td class="p-2">M vs E</td><td class="text-me font-black">Monitoring = ongoing (process); Evaluation = periodic (outcome/impact)</td><td class="reveal-text">“M routine, E in-depth”</td></tr>
+<tr class="bg-slate-50 border-b"><td class="p-2">Indicator types</td><td class="text-me font-black">I‑P‑O‑O‑I</td><td class="reveal-text">Input, Process, Output, Outcome, Impact</td></tr>
+<tr class="border-b"><td class="p-2">FHSIS components</td><td class="text-me font-black">T‑T‑R‑O</td><td class="reveal-text">Treatment record, Target lists, Reporting forms, Output reports</td></tr>
+<tr class="bg-slate-50 border-b"><td class="p-2">Evaluation framework</td><td class="text-me font-black">S‑P‑O</td><td class="reveal-text">Structure, Process, Outcome (Donabedian)</td></tr>
+<tr class="border-b"><td class="p-2">Quality assurance program</td><td class="text-me font-black">Sentrong Sigla</td><td class="reveal-text">Level 1 (basic), Level 2 (specialty), Award for Excellence</td></tr>
+<tr class="bg-slate-50"><td class="p-2">PHN role in M&E</td><td class="text-me font-black">D‑V‑T‑A‑R‑F‑C</td><td class="reveal-text">Data collector, Validator, Tracker, Auditor, Reporter, Feedback provider, Continual improver</td></tr>
+</tbody></td></div><button onclick="openQuiz('final_quiz')" class="mt-8 w-full bg-amber-500 text-slate-900 font-black py-4 rounded-xl text-lg">🎓 Take Final 50‑Item Exam</button></div></section>
+
+            <!-- FINAL QUIZ SECTION -->
+            <section id="final_quiz_sec" class="content-section hidden"><div class="bg-white rounded-2xl shadow-lg p-6 md:p-8 text-center min-h-[60vh] flex flex-col justify-center items-center"><i class="fa-solid fa-graduation-cap text-8xl text-amber-400 mb-6"></i><h2 class="text-4xl font-black text-slate-800 mb-4">Monitoring & Evaluation Mastery Exam</h2><p class="text-lg text-slate-600 mb-8">50 items covering definitions, indicators, FHSIS, frameworks, QA, and PHN role. 75% required to pass.</p><button onclick="openQuiz('final_quiz')" class="w-full max-w-md bg-slate-800 text-white font-black py-4 rounded-xl text-xl">Start Final Exam</button></div></section>
+        </div>
+    </main>
+
+    <!-- QUIZ MODAL -->
+    <div id="quiz-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-slate-900/80 backdrop-blur-sm p-4"><div class="bg-white w-full max-w-3xl rounded-2xl shadow-2xl p-6 md:p-8 relative max-h-[90vh] overflow-y-auto"><button onclick="closeQuiz()" class="absolute top-4 right-4 text-slate-400 hover:text-red-500"><i class="fa-solid fa-xmark text-2xl"></i></button><h2 id="quiz-title" class="text-3xl font-black text-slate-800 mb-2"></h2><p class="text-slate-600 mb-6 border-b pb-4">Score ≥75% to unlock next section.</p><div id="quiz-questions-container" class="space-y-4"></div><button id="quiz-submit-btn" onclick="submitQuiz()" class="mt-8 w-full bg-me text-white font-bold py-4 rounded-xl">Submit Answers</button><div id="quiz-result-container" class="hidden mt-6 p-4 rounded-xl bg-slate-100 border"></div></div></div>
+
+    <script>
+        let unlockedSections = ['home'];
+        // QUIZ DATA (10 questions each section)
+        const quizzes = {
+            introduction: { title: "M&E: Definitions & Differences", next: "indicators", questions: [
+                { q: "Monitoring is best described as:", options: ["Routine, continuous data collection during implementation", "Periodic assessment of outcomes and impact", "One‑time survey", "Financial audit only"], ans: 0 },
+                { q: "Evaluation typically answers which question?", options: ["Did we achieve desired outcomes?", "How many people were trained?", "What was the budget?", "Who attended the meeting?"], ans: 0 },
+                { q: "Which of the following is an example of monitoring data?", options: ["Number of children immunized this month", "Reduction in child mortality over 5 years", "Cost‑effectiveness ratio", "Patient satisfaction score at discharge"], ans: 0 },
+                { q: "Evaluation is usually:", options: ["Periodic and summative", "Continuous", "Only at start of program", "Only informal"], ans: 0 },
+                { q: "The primary purpose of M&E is to:", options: ["Support decision-making and quality improvement", "Punish poor performers", "Increase paperwork", "Replace supervision"], ans: 0 },
+                { q: "A 'process indicator' measures:", options: ["Activities performed", "Resources allocated", "Long‑term health effects", "Cost per patient"], ans: 0 },
+                { q: "Which of the following is NOT a characteristic of monitoring?", options: ["Conducted at the end of the program", "Focuses on inputs and outputs", "Continuous", "Uses routine data"], ans: 0 },
+                { q: "An 'outcome evaluation' examines:", options: ["Short‑term effects like coverage rates", "Number of staff trained", "Building construction", "Budget spent"], ans: 0 },
+                { q: "M&E is essential for:", options: ["Accountability to stakeholders and continuous improvement", "Only funding requirements", "Only legal compliance", "Only political purposes"], ans: 0 },
+                { q: "Which statement is TRUE about monitoring?", options: ["It helps track progress and detect deviations early", "It only happens after program completion", "It does not involve data", "It is the same as evaluation"], ans: 0 }
+            ]},
+            indicators: { title: "Health Indicators & Types", next: "fhsisp", questions: [
+                { q: "An 'input indicator' refers to:", options: ["Resources allocated (budget, staff, vaccines)", "Number of patients treated", "Disease prevalence rate", "Client satisfaction score"], ans: 0 },
+                { q: "Vaccination coverage rate (e.g., 80% FIC) is an example of:", options: ["Output or outcome indicator", "Input indicator", "Process indicator", "Structural indicator"], ans: 0 },
+                { q: "Number of midwives trained on BEmONC is a(n):", options: ["Process indicator", "Input indicator", "Impact indicator", "Structural indicator"], ans: 0 },
+                { q: "Infant mortality rate (IMR) is an example of:", options: ["Impact indicator", "Process indicator", "Output indicator", "Input indicator"], ans: 0 },
+                { q: "Which indicator would measure the proportion of TB patients who completed treatment?", options: ["TB cure rate (outcome)", "Number of sputum smears", "Budget for medicines", "Number of DOT providers"], ans: 0 },
+                { q: "Facility‑patient ratio is a type of:", options: ["Structural indicator", "Process indicator", "Outcome indicator", "Impact indicator"], ans: 0 },
+                { q: "An indicator that measures adherence to clinical guidelines is:", options: ["Process indicator", "Input indicator", "Impact indicator", "Structural indicator"], ans: 0 },
+                { q: "Maternal mortality ratio (MMR) is an example of:", options: ["Impact indicator", "Output indicator", "Process indicator", "Input indicator"], ans: 0 },
+                { q: "Number of households with sanitary toilets is a(n):", options: ["Output/outcome indicator", "Input indicator", "Process indicator", "Impact indicator"], ans: 0 },
+                { q: "Which indicator is used to measure long‑term health improvement?", options: ["DALYs (Disability‑Adjusted Life Years)", "Number of home visits", "Number of IEC materials distributed", "Number of trainings conducted"], ans: 0 }
+            ]},
+            fhsisp: { title: "FHSIS & Recording/Reporting", next: "frameworks", questions: [
+                { q: "FHSIS stands for:", options: ["Field Health Service Information System", "Family Health Service Indicator System", "Federal Health Statistics Information System", "Facility Health Service Information System"], ans: 0 },
+                { q: "Which of the following is a component of FHSIS?", options: ["Target Client List (TCL)", "Driver's license", "Income tax return", "Voter's registration"], ans: 0 },
+                { q: "The basic building block of FHSIS is the:", options: ["Individual Treatment Record", "Target Client List", "Monthly report", "Annual summary"], ans: 0 },
+                { q: "FHSIS monthly reports are submitted to:", options: ["Provincial Health Office (PHO)", "Barangay captain", "Department of Education", "Police station"], ans: 0 },
+                { q: "Which FHSIS report summarizes field health service activities?", options: ["FHSIS/M‑1", "FHSIS/E‑1", "FHSIS/Q‑3", "Annual Catchment Area Report"], ans: 0 },
+                { q: "Target Client Lists (TCLs) are maintained for which program?", options: ["EPI, TB, Maternal Health, Nutrition", "Only surgical patients", "Only dental services", "Only hospital admissions"], ans: 0 },
+                { q: "The main objective of FHSIS is to:", options: ["Provide summary data for program monitoring and evaluation", "Collect taxes", "Enroll patients in PhilHealth", "Issue birth certificates"], ans: 0 },
+                { q: "The lowest reporting unit in FHSIS is the:", options: ["Barangay Health Station (BHS)", "Regional hospital", "Provincial health office", "DOH central"], ans: 0 },
+                { q: "FHSIS data is used for which of the following?", options: ["Program target setting, resource allocation, and evaluation", "Political campaigns", "Private business decisions", "Construction of roads"], ans: 0 },
+                { q: "Which form is used to report notifiable diseases weekly?", options: ["Weekly Report of Notifiable Diseases", "FHSIS/M‑1", "FHSIS/Q‑1", "Annual Catchment Form"], ans: 0 }
+            ]},
+            frameworks: { title: "Evaluation Frameworks (S-P-O)", next: "program_eval", questions: [
+                { q: "The Donabedian framework evaluates healthcare based on:", options: ["Structure, Process, Outcome", "Input, Output, Impact", "Planning, Implementation, Evaluation", "Cost, Quality, Access"], ans: 0 },
+                { q: "Which of the following is a 'structural' indicator?", options: ["Number of nurses in the RHU", "TB cure rate", "Patient satisfaction", "Counseling time per patient"], ans: 0 },
+                { q: "Process evaluation examines:", options: ["Whether activities were implemented as planned", "Physical facilities", "Health outcomes", "Budget allocation"], ans: 0 },
+                { q: "A decrease in under‑five mortality rate is an example of:", options: ["Outcome evaluation", "Structure evaluation", "Process evaluation", "Input evaluation"], ans: 0 },
+                { q: "Availability of a functional ambulance in the RHU is a(n):", options: ["Structural indicator", "Process indicator", "Outcome indicator", "Impact indicator"], ans: 0 },
+                { q: "Checking if nurses follow the IMCI protocol is:", options: ["Process evaluation", "Structure evaluation", "Outcome evaluation", "Impact evaluation"], ans: 0 },
+                { q: "The S‑P‑O framework is useful for:", options: ["Comprehensive quality assessment", "Only financial audits", "Only patient satisfaction", "Only infrastructure"], ans: 0 },
+                { q: "Client satisfaction surveys are part of which evaluation type?", options: ["Process/Outcome (depending on use)", "Structure only", "Input only", "None"], ans: 0 },
+                { q: "Which of the following is an outcome indicator in the S‑P‑O model?", options: ["Immunization coverage rate", "Number of health facilities", "Number of trained midwives", "Budget allocation"], ans: 0 },
+                { q: "The S‑P‑O framework was developed by:", options: ["Avedis Donabedian", "Florence Nightingale", "Nola Pender", "Prochaska"], ans: 0 }
+            ]},
+            program_eval: { title: "Program Evaluation & QA", next: "phn_role", questions: [
+                { q: "Formative evaluation is conducted:", options: ["During program implementation", "At the end of the program", "Before the program starts", "Only for funding proposals"], ans: 0 },
+                { q: "Summative evaluation aims to:", options: ["Assess overall effectiveness and impact", "Provide ongoing feedback", "Monitor daily activities", "Train staff"], ans: 0 },
+                { q: "Sentrong Sigla is a DOH program for:", options: ["Quality assurance and certification of health facilities", "Construction of new hospitals", "Drug price regulation", "Medical education"], ans: 0 },
+                { q: "A quality indicator for EPI program is:", options: ["Fully Immunized Child (FIC) coverage", "Number of refrigerators", "Number of midwives", "Budget for vaccines"], ans: 0 },
+                { q: "Which tool is commonly used in quality assurance?", options: ["Client satisfaction survey", "Tax return", "Driver's license", "Voter's ID"], ans: 0 },
+                { q: "The PDSA cycle stands for:", options: ["Plan‑Do‑Study‑Act", "Plan‑Direct‑Supervise‑Assess", "Prepare‑Develop‑Solve‑Achieve", "Process‑Data‑System‑Analysis"], ans: 0 },
+                { q: "Sentrong Sigla certification has how many levels?", options: ["3 (Basic, Specialty, Excellence)", "2", "4", "1"], ans: 0 },
+                { q: "Which of the following is a quality assurance activity?", options: ["Supervisory visit using a checklist", "Prescribing medication", "Collecting fees", "Hiring staff"], ans: 0 },
+                { q: "The purpose of program evaluation is to:", options: ["Determine effectiveness and inform decisions", "Increase paperwork only", "Replace monitoring", "Eliminate community input"], ans: 0 },
+                { q: "A 'gap analysis' compares:", options: ["Current performance vs. standards/targets", "Budget vs. expenses", "Staff vs. patients", "Male vs. female"], ans: 0 }
+            ]},
+            phn_role: { title: "PHN Role in M&E", next: "mnemonics", questions: [
+                { q: "The PHN's primary data recording tool at the facility level is:", options: ["FHSIS forms and Target Client Lists", "Personal diary", "Social media", "Newspaper"], ans: 0 },
+                { q: "Which PHN activity directly supports monitoring?", options: ["Completing monthly FHSIS reports", "Performing surgery", "Driving ambulance", "Building construction"], ans: 0 },
+                { q: "As a data validator, the PHN should:", options: ["Check completeness and accuracy of midwives' reports", "Ignore errors", "Only submit raw data", "Delete all data"], ans: 0 },
+                { q: "The PHN tracks program targets such as:", options: ["FIC coverage, TB cure rate, maternal mortality", "Number of vehicles", "Road length", "Classroom size"], ans: 0 },
+                { q: "During supervisory visits, the PHN acts as a quality auditor by:", options: ["Reviewing records, observing procedures, and providing feedback", "Punishing staff", "Closing the facility", "Ignoring problems"], ans: 0 },
+                { q: "After analyzing FHSIS data, the PHN should:", options: ["Share findings with the health team and LHB for action", "Keep data secret", "Destroy records", "Only send to Manila"], ans: 0 },
+                { q: "Which of the following is an example of using data for continuous improvement?", options: ["Adjusting strategies when immunization coverage is low", "Filing reports without action", "Collecting data for its own sake", "Ignoring negative trends"], ans: 0 },
+                { q: "The PHN participates in annual program reviews to:", options: ["Evaluate achievements and plan next cycle", "Only listen", "Avoid responsibility", "Complain about workload"], ans: 0 },
+                { q: "A PHN notices that TB cure rate declined. The appropriate next step is to:", options: ["Investigate causes and implement corrective actions", "Hide the data", "Stop TB services", "Blame midwives"], ans: 0 },
+                { q: "The principle 'data for action' means:", options: ["M&E findings must lead to program improvements", "Collect data and forget it", "Only report to higher levels", "Avoid feedback"], ans: 0 }
+            ]}
+        };
+
+        // Build final 50-question exam
+        let finalQs = [];
+        for(let sec of ['introduction','indicators','fhsisp','frameworks','program_eval','phn_role']) {
+            finalQs = finalQs.concat(quizzes[sec].questions.slice(0,9));
+        }
+        while(finalQs.length < 50) finalQs.push(quizzes['introduction'].questions[0]);
+        quizzes['final_quiz'] = { title: "Final 50-Item Exam: Monitoring & Evaluation", next: null, questions: finalQs };
+
+        function unlockFirstSection() { if(!unlockedSections.includes('introduction')) { unlockedSections.push('introduction'); updateSidebarUI(); } showSection('introduction'); }
+        function showSection(id) { if(!unlockedSections.includes(id) && id !== 'home') { alert("Complete the quiz at the bottom of the previous section to unlock."); return; } document.querySelectorAll('.content-section').forEach(el=>el.classList.add('hidden')); document.getElementById(id)?.classList.remove('hidden'); document.querySelectorAll('.nav-btn').forEach(btn=>{btn.classList.remove('bg-me-light','text-me-dark','border-r-4','border-me-dark'); btn.classList.add('text-slate-600');}); let active=document.getElementById('btn-'+id); if(active){active.classList.remove('text-slate-600');active.classList.add('bg-me-light','text-me-dark','border-r-4','border-me-dark');} if(window.innerWidth<768)document.getElementById('sidebar').classList.add('hidden'); document.querySelector('main').scrollTop=0; }
+        function updateSidebarUI(){['home','introduction','indicators','fhsisp','frameworks','program_eval','phn_role','mnemonics','final_quiz_sec'].forEach(sec=>{let btn=document.getElementById('btn-'+sec);if(!btn)return;let lock=btn.querySelector('.fa-lock'),icon=btn.querySelector('.nav-icon');if(unlockedSections.includes(sec)||sec==='home'){btn.classList.remove('locked-section');if(lock)lock.classList.add('hidden');if(icon)icon.classList.remove('hidden');}else{btn.classList.add('locked-section');if(lock)lock.classList.remove('hidden');if(icon)icon.classList.add('hidden');}});}
+        let currentQuiz = null;
+        function openQuiz(sectionId) { currentQuiz=sectionId; let qd=quizzes[sectionId]; document.getElementById('quiz-title').innerText=qd.title; let container=document.getElementById('quiz-questions-container'); container.innerHTML=''; qd.questions.forEach((q,idx)=>{let html=`<div class="bg-slate-50 p-4 rounded-xl mb-4"><p class="font-bold mb-3">${idx+1}. ${q.q}</p><div class="space-y-2">`; q.options.forEach((opt,oi)=>{html+=`<label class="flex items-center space-x-3 p-2 hover:bg-white cursor-pointer"><input type="radio" name="q${idx}" value="${oi}" class="form-radio text-me"><span>${opt}</span></label>`;}); html+=`</div><div class="feedback-${idx} text-sm mt-2 hidden"></div></div>`; container.innerHTML+=html;}); document.getElementById('quiz-submit-btn').classList.remove('hidden'); document.getElementById('quiz-result-container').classList.add('hidden'); document.getElementById('quiz-modal').classList.remove('hidden'); }
+        function closeQuiz() { document.getElementById('quiz-modal').classList.add('hidden'); }
+        function submitQuiz() { let qd=quizzes[currentQuiz]; let score=0; for(let i=0;i<qd.questions.length;i++){ let selected=document.querySelector(`input[name="q${i}"]:checked`); let correct=(selected&&parseInt(selected.value)===qd.questions[i].ans); if(correct) score++; let fbDiv=document.querySelector(`.feedback-${i}`); if(fbDiv){ let correctAns=qd.questions[i].options[qd.questions[i].ans]; if(correct){fbDiv.innerHTML='✔ Correct!';fbDiv.parentElement?.classList.add('quiz-feedback-correct');}else{let selectedText=selected?qd.questions[i].options[parseInt(selected.value)]:"No answer";fbDiv.innerHTML=`✘ Incorrect. Correct: ${correctAns}`;fbDiv.parentElement?.classList.add('quiz-feedback-wrong');}fbDiv.classList.remove('hidden');}} let percent=(score/qd.questions.length)*100; let btn=document.getElementById('quiz-submit-btn'); let resultDiv=document.getElementById('quiz-result-container'); btn.classList.add('hidden'); resultDiv.classList.remove('hidden'); if(percent>=75){ if(currentQuiz==='final_quiz'){ resultDiv.innerHTML=`<div class="text-amber-500 text-5xl text-center">🏆</div><h3 class="text-2xl font-black text-center">Excellent!</h3><p class="text-center">Score ${score}/${qd.questions.length} (${percent}%)</p><button onclick="closeQuiz()" class="mt-4 w-full bg-slate-800 text-white py-2 rounded-lg">Close</button>`; return; } if(qd.next && !unlockedSections.includes(qd.next)){ unlockedSections.push(qd.next); if(qd.next==='mnemonics') unlockedSections.push('final_quiz_sec'); updateSidebarUI(); } resultDiv.innerHTML=`<div class="text-green-600 text-5xl text-center">✓</div><h3 class="text-2xl font-black text-center">Passed!</h3><p class="text-center">Score ${score}/${qd.questions.length} (${percent}%)</p><button onclick="closeQuiz(); showSection('${qd.next}')" class="mt-4 w-full bg-green-600 text-white py-2 rounded-lg">Unlock Next Section</button>`; } else { resultDiv.innerHTML=`<div class="text-red-500 text-5xl text-center">✗</div><h3 class="text-2xl font-black text-center">Failed (Need 75%)</h3><p class="text-center">Score ${score}/${qd.questions.length} (${percent}%)</p><button onclick="openQuiz('${currentQuiz}')" class="mt-4 w-full bg-slate-600 text-white py-2 rounded-lg">Try Again</button>`; } }
+        function toggleRecallMode(){ let active=!document.body.classList.contains('recall-mode'); let toggle=document.getElementById('recall-toggle'),knob=document.getElementById('recall-knob'); if(active){document.body.classList.add('recall-mode');toggle.classList.add('bg-me-dark');knob.classList.add('translate-x-6');}else{document.body.classList.remove('recall-mode');toggle.classList.remove('bg-me-dark');knob.classList.remove('translate-x-6');} }
+        function toggleMobileMenu(){ let s=document.getElementById('sidebar'); if(s.classList.contains('hidden')) s.classList.remove('hidden'); else s.classList.add('hidden'); }
+        document.addEventListener('DOMContentLoaded',()=>{ updateSidebarUI(); document.querySelectorAll('.reveal-text').forEach(el=>el.addEventListener('click',function(){if(document.body.classList.contains('recall-mode'))this.classList.toggle('revealed');})); });
+    </script>
+</body>
+</html>
